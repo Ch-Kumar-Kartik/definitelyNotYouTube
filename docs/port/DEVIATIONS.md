@@ -25,6 +25,13 @@ Every place where the implementation departs from `PLAN.md`, and every pre-exist
 | T1.3 | Pre-gate lookup through the JS model. | The result is typed `unknown` (`const user: unknown = await User.findById(...)`). | With `checkJs: false` the JS model is `any`; assigning to `unknown` keeps `any` out of TS code. Removed in T2.2. |
 | T1.3 | `eslint-disable-next-line @typescript-eslint/no-namespace` in `express.d.ts`. | Directive omitted; a plain comment remains. | The rule does not fire on `declare global` namespaces, so ESLint reported the directive as unused. |
 | T1.4 | Lint with `recommendedTypeChecked`. | Turned off `@typescript-eslint/require-await`. | `asyncHandler` takes async functions; several original handlers (e.g. `getCurrentUser`, `healthcheck`) have nothing to await. |
+| T1.5 | Boot check: `npm run dev` on MongoDB. | The ported app was started with the original project's `.env` (`tsx --env-file=…`). All modules loaded and env validation passed; startup stopped at the Mongo connection because the Atlas cluster hostname in that `.env` no longer resolves (ENOTFOUND, also via 8.8.8.8). | The Atlas cluster appears to be gone; nothing in the port can fix that. |
+| T1.6 | Record the baseline against the original app on its configured Mongo. | Recorded against a throwaway local `mongo:8` Docker container (`MONGODB_URI` overridden in the environment; the original `.env` still supplied the Cloudinary and JWT settings and was never read). The container was removed afterwards; the `mongo:8` image remains on the machine. | The Atlas cluster is unreachable (see T1.5). |
+| T1.6 | `--record` saves signatures. | In `--record` mode, failed expectations are noted but do not abort the check (soft failures), so fixtures still get created on the old app. | Without this, the first `_id`-vs-`id` mismatch stopped user creation and the baseline was incomplete. |
+| T1.6 | Smoke spec in §8.1. | Added `SMOKE_UNKNOWN_ID` (default: the all-zero UUID); the baseline used `000000000000000000000000`. | "Unknown but valid ID" checks need an ID valid for the server's ID format. |
+| T1.6 | About 8 Cloudinary assets per run. | A full run uploads about 25 small PNGs (every avatar, cover image, thumbnail and video-file upload). | Every route that takes a file is exercised. |
+| T1.6 | — | Added `docs/port/baseline-report.txt`: the human-readable result of the recording run (JWTs redacted). | Shows which checks the original app already fails, and why. |
+| T1.6 | `--seed-video` | Not written yet. | PLAN amendment: it is written in T3.3, the first task that needs it. |
 | T1.4 | Port route files. | Content is unchanged apart from Prettier formatting (quotes, semicolons, 2-space indent). | The original route code was already valid TS under NodeNext. |
 
 ## Noticed, not changed
@@ -45,3 +52,4 @@ These are pre-existing behaviors kept for parity (PLAN §10). FORCED and APPLY i
 | P20 | `connectDB` calls `process.exit(1)` itself, so the `.catch` in `index` never runs for connection errors. | `db/index`, `index` |
 | — | Change-password does not validate `newPassword`, so an empty string is accepted and hashed. | `user.controller` `changeCurrentPassword` |
 | — | `getVideoById` increments `views` on every fetch, including the owner's own views. | `video.controller` |
+| — | `registerUser` does not delete Multer's temp files when it fails before uploading (e.g. missing avatar, or a validation error), so they stay in `public/temp`. Seen during the baseline run. | `user.controller` `registerUser` |

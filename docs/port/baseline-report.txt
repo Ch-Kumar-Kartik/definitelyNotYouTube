@@ -1,0 +1,72 @@
+smoke: http://localhost:8124/api/v1  groups: users,healthcheck,tweets,subscriptions,videos,comments,likes,playlist,dashboard,global
+FAIL  U1 register                              data keys ["__v","_id","avatar","coverImage","createdAt","email","fullName","updatedAt","username","watchHistory"] != ["avatar","coverImage","createdAt","email","fullName","id","updatedAt","username"]
+PASS  U2 duplicate username                    
+PASS  U3 missing avatar                        
+FAIL  U4 missing password                      expected HTTP 400, got 500: {"statusCode":500,"data":null,"message":"User validation failed: password: Password is required","success":false,"errors":{"password":{"name":"ValidatorError","message":"Password is required","properties":{"message":"Password is required","type":"required","path":"password"},"kind":"required","path"; expected errors array; expected message "all field are required", got "User validation failed: password: Password is required"
+FAIL  U5 login sets cookies                    data.user keys ["__v","_id","avatar","coverImage","createdAt","email","fullName","updatedAt","username","watchHistory"] != ["avatar","coverImage","createdAt","email","fullName","id","updatedAt","username"]
+PASS  U6 login without password                
+PASS  U7 login without identifier              
+PASS  U8 login wrong password                  
+PASS  U9 login unknown user                    
+PASS  U10 username-only login finds that user  
+FAIL  U11 current-user auth                    data keys ["__v","_id","avatar","coverImage","createdAt","email","fullName","updatedAt","username","watchHistory"] != ["avatar","coverImage","createdAt","email","fullName","id","updatedAt","username"]
+FAIL  U12 refresh token                        data keys ["accessToken"] != ["accessToken","refreshToken"]; no new refreshToken; refreshToken cookie not set to the new token; expected HTTP 401, got 200: {"statusCode":200,"data":{"accessToken":"<jwt>; expected success:false; expected data:null; expected errors array; expected message "Refresh token is expired or used", got "Access token refreshed"
+FAIL  U14 update account                       data keys ["__v","_id","avatar","coverImage","createdAt","email","fullName","refreshToken","updatedAt","username","watchHistory"] != ["avatar","coverImage","createdAt","email","fullName","id","updatedAt","username"]
+FAIL  U15 avatar                               data keys ["__v","_id","avatar","coverImage","createdAt","email","fullName","refreshToken","updatedAt","username","watchHistory"] != ["avatar","coverImage","createdAt","email","fullName","id","updatedAt","username"]
+FAIL  U16 cover image                          data keys ["__v","_id","avatar","coverImage","createdAt","email","fullName","refreshToken","updatedAt","username","watchHistory"] != ["avatar","coverImage","createdAt","email","fullName","id","updatedAt","username"]
+FAIL  U17 channel profile                      data keys ["_id","avatar","channelsSubscribedToCount","coverImage","email","fullName","isSubscribed","subscribersCount","username"] != ["avatar","channelsSubscribedToCount","coverImage","email","fullName","id","isSubscribed","subscribersCount","username"]
+PASS  U18 unknown channel                      
+FAIL  U19 watch history                        expected HTTP 200, got 500: {"statusCode":500,"data":null,"message":"mongoose is not defined","success":false,"errors":[]}; expected success:true; expected message "Watch history fetched successfully", got "mongoose is not defined"; data should be an array
+PASS  U20 change password                      
+PASS  U21 logout                               
+PASS  H1 healthcheck                           
+PASS  T1 create tweet                          
+PASS  T2 empty tweet                           
+FAIL  T3 user tweets                           owner keys ["_id","avatar","fullName","username"] != ["avatar","fullName","id","username"]
+PASS  T4 update tweet                          
+PASS  T5 delete tweet                          
+PASS  S1 toggle subscription                   
+PASS  S2 self subscription                     
+PASS  S3 bad channel                           
+FAIL  S4 channel subscribers                   subscriber keys ["_id","avatar","fullName","username"] != ["avatar","fullName","id","username"]
+FAIL  S5 subscribed channels                   channel keys ["_id","avatar","fullName","username"] != ["avatar","fullName","id","username"]
+PASS  S6 profile isSubscribed                  
+PASS  V1 publish video                         
+PASS  V2 publish validation                    
+FAIL  V3 list videos                           docs[0] keys ["_id","createdAt","description","duration","isPublished","owner","thumbnail","title","videoFile","views"] != ["createdAt","description","duration","id","isPublished","owner","thumbnail","title","videoFile","views"]; docs[0].owner keys ["_id","avatar","username"] != ["avatar","id","username"]
+PASS  V4 search and paging                     
+PASS  V5 bad userId filter                     
+FAIL  V6 get video counts views                owner keys ["_id","avatar","fullName","username"] != ["avatar","fullName","id","username"]
+PASS  V7 toggle publish                        
+PASS  V8 unpublished visibility                
+PASS  V9 userId filter and unpublished         
+PASS  V10 update video                         
+PASS  CM1 add comment                          
+PASS  CM2 add comment validation               
+FAIL  CM3 list comments                        docs[0] keys ["_id","content","createdAt","owner"] != ["content","createdAt","id","owner"]; docs[0].owner keys ["_id","avatar","username"] != ["avatar","id","username"]
+PASS  CM4 paging validation                    
+PASS  CM5 update comment                       
+PASS  CM6 delete comment                       
+PASS  L1 toggle video like                     
+PASS  L2 toggle comment and tweet likes        
+PASS  L3 like validation                       
+FAIL  L4 liked videos                          item keys ["_id","createdAt","description","duration","owner","thumbnail","title","videoFile","views"] != ["createdAt","description","duration","id","owner","thumbnail","title","videoFile","views"]; item.owner keys ["_id","avatar","username"] != ["avatar","id","username"]
+PASS  L5 liked videos hide unpublished         
+PASS  PL1 create playlist                      
+PASS  PL2 add video twice                      
+PASS  PL3 add video validation                 
+FAIL  PL4 user playlists                       playlist keys ["_id","createdAt","description","name","thumbnail","totalVideos","updatedAt"] != ["createdAt","description","id","name","thumbnail","totalVideos","updatedAt"]; empty playlist keys ["_id","createdAt","description","name","totalVideos","updatedAt"] != ["createdAt","description","id","name","totalVideos","updatedAt"]
+FAIL  PL6 playlist by id                       data keys ["_id","createdAt","description","name","owner","totalVideos","updatedAt","videos"] != ["createdAt","description","id","name","owner","totalVideos","updatedAt","videos"]; owner keys ["_id","avatar","username"] != ["avatar","id","username"]; videos[0] keys ["_id","createdAt","description","duration","owner","thumbnail","title","videoFile","views"] != ["createdAt","description","duration","id","owner","thumbnail","title","videoFile","views"]
+PASS  PL7 remove video                         
+PASS  PL5 playlists of unknown user            
+PASS  PL8 update playlist                      
+PASS  PL9 delete playlist                      
+PASS  D1 channel stats                         
+PASS  D2 channel videos                        
+PASS  V11 delete video                         
+PASS  G1 unknown route                         
+PASS  G2 no token                              
+PASS  G3 malformed JSON                        
+
+49 passed, 19 failed
+recorded 67 signatures to /tmp/claude-1000/-home-ch-kartik--zeron-worktrees-vid-tube-new-keen-falcon/96e118b0-2875-4307-9c03-a2907aa487f1/scratchpad/b2.json
