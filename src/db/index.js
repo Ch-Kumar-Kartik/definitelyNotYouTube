@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import { DB_NAME } from "../constants.js";
+
+const DB_NAME = "videotube"
 
 const connectDB = async () => {
     try {
