@@ -18,15 +18,21 @@ import multer from "multer";
 */
 
 const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-      cb(null, "./public/temp")
-    },
-    filename: function (req, file, cb) {
-      
-      cb(null, file.originalname)
-    }
-  })
-  
-export const upload = multer({ 
-    storage, 
-})
+  destination: function (_req, _file, cb) {
+    cb(null, "./public/temp");
+  },
+  filename: function (_req, file, cb) {
+    cb(null, file.originalname);
+  },
+});
+
+export const upload = multer({
+  storage,
+});
+
+// path of the first file uploaded under `field` by upload.fields([...])
+export const getFieldFilePath = (
+  files: Express.Request["files"],
+  field: string,
+): string | undefined =>
+  files && !Array.isArray(files) ? files[field]?.[0]?.path : undefined;
