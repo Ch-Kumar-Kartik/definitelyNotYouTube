@@ -32,6 +32,8 @@ export default defineConfig(
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
       "@typescript-eslint/consistent-type-imports": "error",
+      // asyncHandler takes async handlers; some (e.g. getCurrentUser) have nothing to await
+      "@typescript-eslint/require-await": "off",
       "@typescript-eslint/no-floating-promises": [
         "error",
         {

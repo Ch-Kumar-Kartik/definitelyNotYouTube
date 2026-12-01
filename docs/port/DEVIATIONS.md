@@ -16,6 +16,16 @@ Every place where the implementation departs from `PLAN.md`, and every pre-exist
 
 | Task | Plan said | What was done | Why |
 |---|---|---|---|
+| T0.1 | Baseline task listed only the original files. | `PLAN.md` and this file were committed separately, right after the baseline commit. | The baseline commit stays an untouched copy of the original code. |
+| T0.2 | Fix the invalid `./dist` entry in `.gitignore`. | `./dist` was actually in `.prettierignore`; it was replaced there with `dist`, and `dist/` was added to `.gitignore`. | The plan misattributed the file. |
+| T0.2 | `npm i` installs everything. | npm blocked the install scripts of `bcrypt`, `esbuild`, `prisma` and `@prisma/engines` (not covered by `allowScripts`). Nothing was approved. `bcrypt` and `tsx` were verified to work without them. | Approving install scripts changes project config; left for the owner. The `prisma`/`@prisma/engines` scripts may matter for `prisma migrate`/`generate` at the gate. |
+| T0.2 | `npx eslint .` passes with nothing to lint. | ESLint 10 exits with an error when every file is ignored; this resolved itself once T1.1 added `.ts` files. | Tool behavior. |
+| T1.1 | ESLint config as in §2.4. | Added `allowForKnownSafeCalls` for `describe`/`it` from `node:test` to `no-floating-promises`. | `node:test`'s `describe`/`it` return promises; the test runner handles them. |
+| T1.3 | `getAuthUser(req: { user?: AuthUser \| undefined })`. | Signature is `{ user?: AuthUser }`. | While `AuthUser` is `unknown`, `\| undefined` is flagged as redundant; the optional property already includes `undefined`. |
+| T1.3 | Pre-gate lookup through the JS model. | The result is typed `unknown` (`const user: unknown = await User.findById(...)`). | With `checkJs: false` the JS model is `any`; assigning to `unknown` keeps `any` out of TS code. Removed in T2.2. |
+| T1.3 | `eslint-disable-next-line @typescript-eslint/no-namespace` in `express.d.ts`. | Directive omitted; a plain comment remains. | The rule does not fire on `declare global` namespaces, so ESLint reported the directive as unused. |
+| T1.4 | Lint with `recommendedTypeChecked`. | Turned off `@typescript-eslint/require-await`. | `asyncHandler` takes async functions; several original handlers (e.g. `getCurrentUser`, `healthcheck`) have nothing to await. |
+| T1.4 | Port route files. | Content is unchanged apart from Prettier formatting (quotes, semicolons, 2-space indent). | The original route code was already valid TS under NodeNext. |
 
 ## Noticed, not changed
 
