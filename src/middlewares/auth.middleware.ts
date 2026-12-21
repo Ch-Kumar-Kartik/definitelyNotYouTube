@@ -1,9 +1,10 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import { User } from "../models/user.model.js";
+import { findAuthUserById } from "../models/user.model.js";
 import type { AuthUser } from "../types/auth.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { env } from "../utils/env.js";
+import { isValidId } from "../utils/id.js";
 
 // the user id stored in the token's `_id` claim, if there is one
 export const getTokenSubjectId = (
@@ -35,10 +36,8 @@ export const verifyJWT = asyncHandler(async (req, _res, next) => {
 
     const decodedToken = jwt.verify(token, env.ACCESS_TOKEN_SECRET);
 
-    // the JS Mongoose model is untyped here; the lookup moves to Prisma in T2.2
-    const user: unknown = await User.findById(
-      getTokenSubjectId(decodedToken),
-    ).select("-password -refreshToken");
+    const id = getTokenSubjectId(decodedToken);
+    const user = isValidId(id) ? await findAuthUserById(id) : null;
 
     if (!user) {
       throw new ApiError(401, "Invalid Access Token");

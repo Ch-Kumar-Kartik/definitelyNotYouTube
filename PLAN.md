@@ -492,19 +492,19 @@ The code sketches assume the **recommended names** in the "Name" column. At the 
 
 | Concept | Recommended | Actual (from generated client) |
 |---|---|---|
-| user ↔ subscriptions where user is the channel | `User.subscribers` | |
-| user ↔ subscriptions where user is the subscriber | `User.subscriptions` | |
-| video owner FK / relation | `Video.ownerId` / `Video.owner` | |
-| playlist membership model | `PlaylistVideo` (`playlistId`, `videoId`, `addedAt`) | |
-| playlist ↔ membership relation | `Playlist.entries` | |
-| watch history model | `WatchHistoryEntry` (`userId`, `videoId`, `watchedAt`) | |
-| user ↔ watch history relation | `User.watchHistory` | |
-| like FKs | `Like.videoId?`, `commentId?`, `tweetId?`, `likedById` | |
-| comment FKs | `Comment.videoId`, `Comment.ownerId` | |
-| tweet / playlist owner FK | `Tweet.ownerId`, `Playlist.ownerId` | |
-| subscription FKs | `Subscription.subscriberId`, `Subscription.channelId` | |
-| composite unique input names | e.g. `playlistId_videoId` | |
-| ID type | `String @db.Uuid` | |
+| user ↔ subscriptions where user is the channel | `User.subscribers` |as recommended |
+| user ↔ subscriptions where user is the subscriber | `User.subscriptions` |as recommended |
+| video owner FK / relation | `Video.ownerId` / `Video.owner` |as recommended |
+| playlist membership model | `PlaylistVideo` (`playlistId`, `videoId`, `addedAt`) |as recommended |
+| playlist ↔ membership relation | `Playlist.entries` |as recommended |
+| watch history model | `WatchHistoryEntry` (`userId`, `videoId`, `watchedAt`) |as recommended |
+| user ↔ watch history relation | `User.watchHistory` |as recommended |
+| like FKs | `Like.videoId?`, `commentId?`, `tweetId?`, `likedById` |as recommended |
+| comment FKs | `Comment.videoId`, `Comment.ownerId` |as recommended |
+| tweet / playlist owner FK | `Tweet.ownerId`, `Playlist.ownerId` |as recommended |
+| subscription FKs | `Subscription.subscriberId`, `Subscription.channelId` |as recommended |
+| composite unique input names | e.g. `playlistId_videoId` |as recommended |
+| ID type | `String @db.Uuid` |as recommended |
 
 ### 4.1 All models
 

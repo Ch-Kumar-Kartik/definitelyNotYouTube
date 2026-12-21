@@ -14,3 +14,9 @@ src/generated/
 # Multer temp uploads
 public/temp/*
 !public/temp/.gitkeep
+
+# docker volume
+.docker-data/
+
+# private notes for Claude Code
+CLAUDE.md

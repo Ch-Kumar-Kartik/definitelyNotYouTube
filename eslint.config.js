@@ -9,7 +9,6 @@ export default defineConfig(
       "dist/**",
       "node_modules/**",
       "src/generated/**",
-      "src/**/*.js",
       "eslint.config.js",
       "prisma.config.ts",
     ],

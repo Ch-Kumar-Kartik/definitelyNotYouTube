@@ -298,6 +298,8 @@ An unknown type is simply a missing key, so one check covers it. Adding a new ty
 
 ## Mongoose query filters
 
+(Historical: Mongo version. See "Port to TypeScript + Prisma".)
+
 The object passed to `find`, `findOne`, `findOneAndDelete`, and similar methods is a filter. Each key is a field name and each value is what it must equal. Several keys mean AND.
 
 ```js
@@ -309,6 +311,8 @@ Like.findOneAndDelete({ [t.field]: targetId, likedBy: userId })
 - `Like.create(...)` takes an object too, but there it is the data for the new document, not a filter.
 
 ## Aggregation pipeline
+
+(Historical: Mongo version. See "Port to TypeScript + Prisma".)
 
 A pipeline is an array of stages. Each stage takes the documents from the previous stage, changes them, and passes them on. The output of the last stage is the result. Stage names start with `$`.
 
@@ -481,3 +485,13 @@ The names are yours. `res` and `resolve` are the same first argument. `rej` and 
 There is no built-in `resolve()` inside that callback. `Promise.resolve(value)` is a different method: it creates an already fulfilled Promise, and this line does not call it.
 
 `rej` is unused, so this Promise never rejects. `res()` is called with no argument, so after 5 seconds the Promise fulfills with `undefined`. `await sendEmail()` pauses the worker until then, and the next line logs `email sent`.
+
+## Port to TypeScript + Prisma
+
+- **Imports end in `.js`** even though the file is `.ts`. That is what Node needs after compiling.
+- **Express 5 types params as `string | string[]`.** Handlers declare them: `asyncHandler<Params<"videoId">>`.
+- **Prisma ignores `undefined` filters.** `OR: [{ email }, { username }]` with a missing value matches any row, so login builds the list only from values that were sent. Mongo matched nothing there.
+- **Malformed uuids are database errors.** Every id from a request goes through `parseId`, which turns them into a 400.
+- **Pagination** is `count` + `findMany` in one `$transaction`, shaped by `buildPage`.
+- **ObjectId arrays became join tables** (`PlaylistVideo`, `WatchHistoryEntry`). The timestamp column keeps the order.
+- **Hooks and methods became functions** in `models/user.model.ts`. Call `hashPassword` wherever a password is stored.

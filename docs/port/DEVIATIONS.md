@@ -34,6 +34,12 @@ Every place where the implementation departs from `PLAN.md`, and every pre-exist
 | T1.6 | `--seed-video` | Not written yet. | PLAN amendment: it is written in T3.3, the first task that needs it. |
 | T1.4 | Port route files. | Content is unchanged apart from Prettier formatting (quotes, semicolons, 2-space indent). | The original route code was already valid TS under NodeNext. |
 
+| G.1 | The owner designs `schema.prisma`. | On 2026-12-21 the owner asked Claude to choose between the two diagrams and set up Prisma. `diagrams/schema` was chosen; `diagrams/new_schema` has no playlists, tweets or `username` and would change the API. | Owner request. |
+| §6.3 | `postgres:17-alpine`, port 5432. | `postgres:17` (already on the machine), bound to 127.0.0.1. | No extra download; not exposed to the network. |
+| T2–T3 | One task at a time, verified through the router harness. | Ported in one pass, verified on the full app; the harness was deleted unused and `--seed-video` was never written. | Not needed. |
+| §8 | Smoke run with real Cloudinary credentials. | None were available, so `uploader.upload` was stubbed for the run. Real uploads are unverified on the port. | — |
+| R5 | Escape `%` / `_` only if needed. | Escaped; `%`, `_` and `\\` were checked to match literally. | — |
+
 ## Noticed, not changed
 
 These are pre-existing behaviors kept for parity (PLAN §10). FORCED and APPLY items are not listed here; they appear in PLAN §9.
@@ -51,5 +57,7 @@ These are pre-existing behaviors kept for parity (PLAN §10). FORCED and APPLY i
 | P18 | In Express 5, `req.body` is `undefined` when there is no parseable body, so destructuring it throws a 500 TypeError (e.g. `POST /tweets` with no Content-Type). | many controllers |
 | P20 | `connectDB` calls `process.exit(1)` itself, so the `.catch` in `index` never runs for connection errors. | `db/index`, `index` |
 | — | Change-password does not validate `newPassword`, so an empty string is accepted and hashed. | `user.controller` `changeCurrentPassword` |
+| — | Two tokens signed for one user within the same second are identical, so a refresh that fast does not invalidate the old token. | `models/user.model` |
+| — | Like and subscription toggles are delete-then-create; two simultaneous requests can hit the unique constraint and return 500. | `like.controller`, `subscription.controller` |
 | — | `getVideoById` increments `views` on every fetch, including the owner's own views. | `video.controller` |
 | — | `registerUser` does not delete Multer's temp files when it fails before uploading (e.g. missing avatar, or a validation error), so they stay in `public/temp`. Seen during the baseline run. | `user.controller` `registerUser` |

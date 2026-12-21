@@ -39,7 +39,7 @@ const router = Router();
 
     3. Controller (registerUser)
        Reads req.body and req.files, checks the text, uploads the saved
-       images to Cloudinary, creates the user in MongoDB, and sends the
+       images to Cloudinary, creates the user in the database, and sends the
        JSON response. If it throws, asyncHandler passes the error to the
        error handler in app.js.
 */

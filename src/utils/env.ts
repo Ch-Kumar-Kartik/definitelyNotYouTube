@@ -16,7 +16,7 @@ const optional = (name: string): string | undefined =>
 export const env = {
   PORT: Number(process.env.PORT) || 8000,
   CORS_ORIGIN: optional("CORS_ORIGIN"),
-  DATABASE_URL: optional("DATABASE_URL") ?? "",
+  DATABASE_URL: required("DATABASE_URL"),
   ACCESS_TOKEN_SECRET: required("ACCESS_TOKEN_SECRET"),
   ACCESS_TOKEN_EXPIRY: required("ACCESS_TOKEN_EXPIRY"),
   REFRESH_TOKEN_SECRET: required("REFRESH_TOKEN_SECRET"),
